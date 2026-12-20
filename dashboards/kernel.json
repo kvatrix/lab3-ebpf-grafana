@@ -1,0 +1,54 @@
+{
+  "uid": "linux-ebpf",
+  "title": "События ядра Linux",
+  "editable": false,
+  "schemaVersion": 39,
+  "version": 2,
+  "time": {"from": "now-5m", "to": "now"},
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Запуски программ · exec",
+      "gridPos": {"x": 0, "y": 0, "w": 8, "h": 5},
+      "datasource": {"type": "prometheus", "uid": "prom"},
+      "targets": [{"refId": "A", "expr": "lab_exec_total", "instant": true, "range": false}],
+      "fieldConfig": {"defaults": {"unit": "locale", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
+      "options": {"textMode": "value", "graphMode": "none", "colorMode": "value", "reduceOptions": {"calcs": ["lastNotNull"]}}
+    },
+    {
+      "id": 2, "type": "stat", "title": "Созданные задачи · fork",
+      "gridPos": {"x": 8, "y": 0, "w": 8, "h": 5},
+      "datasource": {"type": "prometheus", "uid": "prom"},
+      "targets": [{"refId": "A", "expr": "lab_fork_total", "instant": true, "range": false}],
+      "fieldConfig": {"defaults": {"unit": "locale", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "orange"}}, "overrides": []},
+      "options": {"textMode": "value", "graphMode": "none", "colorMode": "value", "reduceOptions": {"calcs": ["lastNotNull"]}}
+    },
+    {
+      "id": 3, "type": "stat", "title": "Экспортёр eBPF",
+      "gridPos": {"x": 16, "y": 0, "w": 8, "h": 5},
+      "datasource": {"type": "prometheus", "uid": "prom"},
+      "targets": [{"refId": "A", "expr": "up{job=\"linux-ebpf\"}", "instant": true, "range": false}],
+      "fieldConfig": {"defaults": {"noValue": "Нет данных", "mappings": [{"type": "value", "options": {
+        "0": {"text": "Недоступен", "color": "red"}, "1": {"text": "Доступен", "color": "green"}
+      }}]}, "overrides": []},
+      "options": {"textMode": "value", "graphMode": "none", "colorMode": "value", "reduceOptions": {"calcs": ["lastNotNull"]}}
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "События в секунду · среднее за 30 с",
+      "gridPos": {"x": 0, "y": 5, "w": 24, "h": 11},
+      "datasource": {"type": "prometheus", "uid": "prom"},
+      "targets": [
+        {"refId": "A", "expr": "rate(lab_exec_total[30s])", "legendFormat": "Запуски программ"},
+        {"refId": "B", "expr": "rate(lab_fork_total[30s])", "legendFormat": "Созданные задачи"}
+      ],
+      "fieldConfig": {
+        "defaults": {"unit": "ops", "min": 0, "custom": {"lineWidth": 2, "fillOpacity": 10, "spanNulls": false, "showPoints": "never"}},
+        "overrides": [
+          {"matcher": {"id": "byFrameRefID", "options": "A"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "blue"}}]},
+          {"matcher": {"id": "byFrameRefID", "options": "B"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "orange"}}]}
+        ]
+      },
+      "options": {"legend": {"displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["lastNotNull", "max"]}, "tooltip": {"mode": "multi"}}
+    }
+  ]
+}
